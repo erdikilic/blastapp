@@ -1,10 +1,11 @@
 import { useEffect, useMemo, useState } from "react";
 import { open } from "@tauri-apps/plugin-dialog";
 import { getCurrentWebview } from "@tauri-apps/api/webview";
-import { ArrowLeft, ArrowRight, FileText, FolderOpen, Play, Upload } from "lucide-react";
+import { ArrowLeft, ArrowRight, Check, FileText, FolderOpen, Play, Upload } from "lucide-react";
 import { api, errorText, type BlastDbEntry, type BlastTask, type RunParams, type Sample } from "../api";
 import { Field, FormBlock, NumberInput, PathInput, useToast } from "../components/ui";
 import { useFormat, useI18n } from "../i18n";
+import { preview } from "../preview";
 
 interface Row extends Sample {
   selected: boolean;
@@ -17,7 +18,7 @@ export function NewRun(props: { onStarted: (runId: string) => void; onOpenDataba
   const toast = useToast();
   const { t } = useI18n();
   const fmt = useFormat();
-  const [step, setStep] = useState(0);
+  const [step, setStep] = useState(() => preview().step ?? 0);
   const [params, setParams] = useState<RunParams | null>(null);
   const [rows, setRows] = useState<Row[]>([]);
   const [source, setSource] = useState<string | null>(null);
@@ -34,6 +35,11 @@ export function NewRun(props: { onStarted: (runId: string) => void; onOpenDataba
       .then((inv) => setDbs(inv.blast_dbs))
       .catch(() => setDbs([]));
   }, [toast]);
+
+  useEffect(() => {
+    if (preview().step !== undefined) load(["/data/runs/2026-12-18"]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   useEffect(() => {
     if (!params) return;
@@ -132,7 +138,7 @@ export function NewRun(props: { onStarted: (runId: string) => void; onOpenDataba
                 disabled={i > 0 && !readsReady}
                 onClick={() => setStep(i)}
               >
-                <span className="num">{i + 1}</span>
+                <span className="num">{i < step ? <Check size={13} strokeWidth={3} /> : i + 1}</span>
                 <span className="label">{t(s)}</span>
               </button>
             </li>
@@ -393,18 +399,31 @@ export function NewRun(props: { onStarted: (runId: string) => void; onOpenDataba
               <dd>{selected.map((s) => s.name).join(", ")}</dd>
               <dt>{t("Read QC")}</dt>
               <dd>
-                ≥ {params.qc.min_len} bp{params.qc.max_len ? `, ≤ ${params.qc.max_len} bp` : ""}, Q ≥ {params.qc.min_mean_q}
-                {params.qc.max_reads ? `, ${t("Limit reads per sample").toLowerCase()} ${fmt.count(params.qc.max_reads)}` : ""}
+                {t("Reads from {min} bp", { min: params.qc.min_len })}
+                {params.qc.max_len ? `, ${t("up to {max} bp", { max: params.qc.max_len })}` : ""}
+                {`, ${t("minimum mean quality {q}", { q: params.qc.min_mean_q })}`}
+                {params.qc.max_reads
+                  ? `, ${t("at most {n} reads per sample", { n: fmt.count(params.qc.max_reads) })}`
+                  : `, ${t("all reads")}`}
               </dd>
               <dt>{t("Host depletion")}</dt>
               <dd>
                 {params.host.enabled
-                  ? `${params.host.index?.split("/").pop() ?? "–"}, a ≥ ${params.host.abs_threshold}, r ≥ ${params.host.rel_threshold}`
+                  ? t("{index}, at least {a} shared k-mers and a shared fraction of {r}", {
+                      index: params.host.index?.split("/").pop() ?? "–",
+                      a: params.host.abs_threshold,
+                      r: params.host.rel_threshold,
+                    })
                   : t("off")}
               </dd>
               <dt>{t("BLAST")}</dt>
               <dd>
-                {dbName}, {params.blast.task}, e ≤ {params.blast.evalue}, {params.blast.max_target_seqs} {t("Hits").toLowerCase()}
+                {t("{db} with {task}, E-value up to {e}, {n} hits kept per read", {
+                  db: dbName ?? "–",
+                  task: params.blast.task,
+                  e: params.blast.evalue,
+                  n: params.blast.max_target_seqs,
+                })}
               </dd>
               <dt>{t("Taxonomy folder")}</dt>
               <dd className="mono">{params.taxdump_dir ?? "–"}</dd>

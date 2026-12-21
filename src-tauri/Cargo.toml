@@ -1,6 +1,7 @@
 [package]
 name = "blastapp"
 description = "Local BLAST runner for ONT reads"
+authors = ["Erdi Kilic"]
 version.workspace = true
 edition.workspace = true
 

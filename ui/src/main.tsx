@@ -6,7 +6,9 @@ import { LangProvider } from "./i18n";
 import { ThemeProvider } from "./theme";
 import "./styles.css";
 
-ReactDOM.createRoot(document.getElementById("root")!).render(
+async function boot() {
+  if (import.meta.env.DEV && !("__TAURI_INTERNALS__" in window)) await import("./devmock");
+  ReactDOM.createRoot(document.getElementById("root")!).render(
   <React.StrictMode>
     <ThemeProvider>
       <LangProvider>
@@ -16,4 +18,7 @@ ReactDOM.createRoot(document.getElementById("root")!).render(
       </LangProvider>
     </ThemeProvider>
   </React.StrictMode>,
-);
+  );
+}
+
+boot();

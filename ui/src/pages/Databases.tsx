@@ -116,7 +116,7 @@ export function Databases() {
     return (
       <div style={{ minWidth: 180 }}>
         <div className="bar">
-          <div style={{ width: `${pct}%`, background: "var(--accent)" }} />
+          <div style={{ width: `${pct}%` }} />
         </div>
         <span className="muted" style={{ fontSize: 12.5 }}>
           {d.phase} {d.total > 0 ? `${fmt.bytes(d.done)} / ${fmt.bytes(d.total)}` : ""}
@@ -243,6 +243,14 @@ export function Databases() {
 
         <FormBlock title={t("Taxonomy files")}>
           <table className="data">
+            <thead>
+              <tr>
+                <th>{t("Name")}</th>
+                <th>{t("Location")}</th>
+                <th>{t("Status")}</th>
+                <th />
+              </tr>
+            </thead>
             <tbody>
               {[
                 { label: "Lineage (taxdump)", entries: inv?.taxdump ?? [], kind: "taxdump" as const, target: "taxdump" },
@@ -309,7 +317,7 @@ export function Databases() {
           <div style={{ marginTop: 10 }}>
             <button className="btn small" onClick={() => importPath(false)}>
               <FolderInput size={14} />
-              {t("Import from disk")}
+              {t("Add host index file")}
             </button>
           </div>
         </FormBlock>

@@ -1,13 +1,13 @@
 import { useCallback, useEffect, useState } from "react";
 import { Database, Monitor, Moon, Plus, Settings as SettingsIcon, Sun } from "lucide-react";
 import { api, onRunEvent, onRunFinished, type RunSummary } from "./api";
-import iconUrl from "./assets/icon.png";
 import { StatusWord } from "./components/ui";
 import { useFormat, useI18n, type Lang } from "./i18n";
 import { Databases } from "./pages/Databases";
 import { NewRun } from "./pages/NewRun";
 import { RunView } from "./pages/RunView";
 import { Settings } from "./pages/Settings";
+import { preview } from "./preview";
 import { useTheme, type ThemeChoice } from "./theme";
 
 type Page = { kind: "new" } | { kind: "run"; id: string } | { kind: "databases" } | { kind: "settings" };
@@ -43,7 +43,13 @@ export function App() {
   // Open the latest run on start; new users land on the new-run flow.
   useEffect(() => {
     if (page || runs === null) return;
-    setPage(runs.length ? { kind: "run", id: runs[0].id } : { kind: "new" });
+    const pv = preview();
+    if (pv.page === "new" || pv.page === "databases" || pv.page === "settings") {
+      setPage({ kind: pv.page });
+      return;
+    }
+    const id = pv.run ?? runs[0]?.id;
+    setPage(id ? { kind: "run", id } : { kind: "new" });
   }, [runs, page]);
 
   const themes: { id: ThemeChoice; icon: typeof Sun; label: string }[] = [
@@ -57,7 +63,12 @@ export function App() {
     <div className="app">
       <nav className="side" aria-label="Main">
         <div className="wordmark">
-          <img src={iconUrl} alt="" />
+          <svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true">
+            <rect x="3" y="5" width="2.6" height="10" rx="1" fill="currentColor" />
+            <rect x="7" y="3" width="2.6" height="14" rx="1" fill="currentColor" />
+            <rect x="11" y="6.5" width="2.6" height="7" rx="1" fill="currentColor" />
+            <rect x="15" y="4" width="2.6" height="12" rx="1" fill="currentColor" />
+          </svg>
           BlastApp
         </div>
         <button className="btn primary new-run" onClick={() => setPage({ kind: "new" })}>
@@ -90,7 +101,7 @@ export function App() {
                     />
                   )}
                 </span>
-                {r.status === "running" && (
+                {r.status === "running" && p !== undefined && (
                   <div className="progress">
                     <div style={{ width: `${(p ?? 0) * 100}%` }} />
                   </div>

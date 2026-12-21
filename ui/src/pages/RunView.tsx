@@ -21,6 +21,7 @@ import {
 import { DataGrid } from "../components/DataGrid";
 import { Dialog, NumberInput, StatusWord, useToast } from "../components/ui";
 import { useFormat, useI18n } from "../i18n";
+import { preview } from "../preview";
 
 const VIEWS: View[] = ["summary", "samples", "reads", "hits"];
 const VIEW_LABEL: Record<View, string> = { summary: "Summary", samples: "Samples", reads: "Reads", hits: "Hits" };
@@ -242,7 +243,7 @@ function RunProgress(props: { run: RunDetail; failures: Record<string, string> }
                   </td>
                   <td>
                     {(current || done) && (
-                      <div className="bar">
+                      <div className={`bar${current ? " live" : ""}`}>
                         <div style={{ width: done ? "100%" : blasting ? `${(p!.done / p!.total) * 100}%` : "4%" }} />
                       </div>
                     )}
@@ -269,7 +270,7 @@ function Results(props: { runId: string; run: RunDetail; exporting: boolean; onE
   const [info, setInfo] = useState<ReportInfo | null>(null);
   const [overview, setOverview] = useState<Overview | null>(null);
   const [version, setVersion] = useState(0);
-  const [view, setView] = useState<View>("summary");
+  const [view, setView] = useState<View>(() => (preview().view as View) ?? "summary");
   const [sorts, setSorts] = useState<Partial<Record<View, Sort | null>>>({});
   const [updating, setUpdating] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -384,7 +385,7 @@ function Results(props: { runId: string; run: RunDetail; exporting: boolean; onE
         </div>
       </div>
 
-      <div className="filter-strip">
+      <div className="filter-strip" hidden={view === "samples"}>
         {chip("min_pident", "Identity ≥", "%", { min: 0, max: 100 })}
         {chip("min_qcov", "Query cover ≥", "%", { min: 0, max: 100 })}
         {chip("min_aln_len", "Alignment ≥", "bp", { min: 0, step: 1 })}

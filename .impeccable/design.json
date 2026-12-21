@@ -1,0 +1,422 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-21T09:07:59+00:00",
+  "title": "Design System: BlastApp",
+  "extensions": {
+    "colorMeta": {
+      "okabe-blue": {
+        "role": "primary",
+        "displayName": "Okabe-Ito Blue",
+        "canonical": "#0072b2",
+        "darkCounterpart": "sky",
+        "cssVar": "--accent",
+        "tonalRamp": [
+          "#000c21",
+          "#002646",
+          "#00436f",
+          "#00639b",
+          "#3387c3",
+          "#6babdf",
+          "#9fd1fa",
+          "#cff4ff"
+        ]
+      },
+      "okabe-blue-deep": {
+        "role": "primary",
+        "displayName": "Link Blue",
+        "canonical": "#005a8c",
+        "darkCounterpart": "sky-light",
+        "cssVar": "--accent-ink"
+      },
+      "okabe-blue-soft": {
+        "role": "primary",
+        "displayName": "Selection Wash",
+        "canonical": "rgba(0, 114, 178, 0.1)",
+        "darkCounterpart": "sky-soft",
+        "cssVar": "--accent-soft"
+      },
+      "running-amber": {
+        "role": "secondary",
+        "displayName": "Running Amber",
+        "canonical": "#9a5b00",
+        "darkCounterpart": "running-amber-dark",
+        "cssVar": "--running",
+        "tonalRamp": [
+          "#190500",
+          "#3a1b00",
+          "#5f3400",
+          "#864f01",
+          "#ad712f",
+          "#cc9966",
+          "#ebc29a",
+          "#ffe8ca"
+        ]
+      },
+      "failed-red": {
+        "role": "secondary",
+        "displayName": "Failed Red",
+        "canonical": "#b8321b",
+        "darkCounterpart": "failed-red-dark",
+        "cssVar": "--failed",
+        "tonalRamp": [
+          "#230000",
+          "#4a0300",
+          "#751807",
+          "#a42e1a",
+          "#cf533c",
+          "#ec836e",
+          "#ffb2a0",
+          "#ffdcce"
+        ]
+      },
+      "ink": {
+        "role": "neutral",
+        "displayName": "Ink",
+        "canonical": "#1c1d1f",
+        "darkCounterpart": "pale-ink",
+        "cssVar": "--ink",
+        "tonalRamp": [
+          "#0a0b0d",
+          "#232426",
+          "#3f4042",
+          "#5c5e60",
+          "#7f8083",
+          "#a3a4a7",
+          "#c9cacd",
+          "#edeef1"
+        ]
+      },
+      "ink-2": {
+        "role": "neutral",
+        "displayName": "Ink 2",
+        "canonical": "#4a4f56",
+        "darkCounterpart": "pale-ink-2",
+        "cssVar": "--ink-2"
+      },
+      "muted": {
+        "role": "neutral",
+        "displayName": "Muted",
+        "canonical": "#646a72",
+        "darkCounterpart": "pale-muted",
+        "cssVar": "--muted"
+      },
+      "faint": {
+        "role": "neutral",
+        "displayName": "Faint",
+        "canonical": "#8c9198",
+        "darkCounterpart": "pale-faint",
+        "cssVar": "--faint"
+      },
+      "paper": {
+        "role": "neutral",
+        "displayName": "Paper",
+        "canonical": "#ffffff",
+        "darkCounterpart": "graphite",
+        "cssVar": "--paper"
+      },
+      "paper-2": {
+        "role": "neutral",
+        "displayName": "Paper 2",
+        "canonical": "#f6f7f8",
+        "darkCounterpart": "graphite-2",
+        "cssVar": "--paper-2"
+      },
+      "paper-3": {
+        "role": "neutral",
+        "displayName": "Paper 3",
+        "canonical": "#eef0f2",
+        "darkCounterpart": "graphite-3",
+        "cssVar": "--paper-3"
+      },
+      "hairline": {
+        "role": "neutral",
+        "displayName": "Hairline",
+        "canonical": "#e3e5e8",
+        "darkCounterpart": "graphite-hairline",
+        "cssVar": "--hairline"
+      },
+      "line": {
+        "role": "neutral",
+        "displayName": "Line",
+        "canonical": "#cfd3d8",
+        "darkCounterpart": "graphite-line",
+        "cssVar": "--line"
+      },
+      "rule": {
+        "role": "neutral",
+        "displayName": "Table Rule",
+        "canonical": "#1c1d1f",
+        "darkCounterpart": "pale-ink",
+        "cssVar": "--rule"
+      },
+      "on-ink": {
+        "role": "neutral",
+        "displayName": "On Ink",
+        "canonical": "#ffffff",
+        "darkCounterpart": "graphite",
+        "cssVar": "--on-ink"
+      },
+      "graphite": {
+        "role": "neutral",
+        "displayName": "Graphite (dark paper)",
+        "canonical": "#16181b",
+        "cssVar": "--paper"
+      },
+      "pale-ink": {
+        "role": "neutral",
+        "displayName": "Pale Ink (dark ink)",
+        "canonical": "#e8e9eb",
+        "cssVar": "--ink"
+      },
+      "sky": {
+        "role": "primary",
+        "displayName": "Sky (dark data hue)",
+        "canonical": "#56b4e9",
+        "cssVar": "--accent"
+      }
+    },
+    "typographyMeta": {
+      "title": {
+        "displayName": "Title",
+        "purpose": "Run or page name in the page head, single line with ellipsis."
+      },
+      "empty-heading": {
+        "displayName": "Empty heading",
+        "purpose": "Headline of an empty state."
+      },
+      "wordmark": {
+        "displayName": "Wordmark",
+        "purpose": "BlastApp name beside the monochrome bars mark."
+      },
+      "dialog-heading": {
+        "displayName": "Dialog heading",
+        "purpose": "Dialog titles."
+      },
+      "section-heading": {
+        "displayName": "Section heading",
+        "purpose": "Form block and page section titles."
+      },
+      "body": {
+        "displayName": "Body",
+        "purpose": "Default text; 500 labels, 600 buttons/tabs/fact values, 650 active entries."
+      },
+      "grid-cell": {
+        "displayName": "Grid cell",
+        "purpose": "Glide data grid cells; header 600 12.5px Ink 2."
+      },
+      "label": {
+        "displayName": "Label",
+        "purpose": "Status words and small buttons."
+      },
+      "small": {
+        "displayName": "Small",
+        "purpose": "Hints, dates, footers, filter strip."
+      },
+      "mono": {
+        "displayName": "Mono",
+        "purpose": "Read IDs, accessions and file paths only."
+      }
+    },
+    "themes": {
+      "switch": "data-theme attribute on the root: light | dark (system resolves to one)",
+      "languages": [
+        "en",
+        "tr"
+      ]
+    },
+    "heatRamp": {
+      "source": "ui/src/components/DataGrid.tsx",
+      "columns": "Summary Total reads and per-barcode read columns",
+      "scale": "f = (value / columnMax)^0.65",
+      "tint": "rgba(var(--heat), 0.08 + (top - 0.08) * f) with ink text",
+      "cap": "alpha 0.08 + (top - 0.08) * f with ink text; top 0.58 light, 0.45 dark; no solid band",
+      "excluded": [
+        "No hit",
+        "Unassigned at <rank> level",
+        "zero (rendered blank)"
+      ]
+    },
+    "shadows": [
+      {
+        "name": "float",
+        "value": "0 10px 30px rgba(28, 29, 31, 0.14), 0 2px 6px rgba(28, 29, 31, 0.08)",
+        "purpose": "Dialog and toast only (light)."
+      },
+      {
+        "name": "float-dark",
+        "value": "0 12px 34px rgba(0, 0, 0, 0.5), 0 2px 6px rgba(0, 0, 0, 0.3)",
+        "purpose": "Dialog and toast only (dark)."
+      },
+      {
+        "name": "backdrop",
+        "value": "rgba(16, 17, 19, 0.38)",
+        "purpose": "Dialog backdrop dim."
+      },
+      {
+        "name": "tab-underline",
+        "value": "inset 0 -2px var(--ink)",
+        "purpose": "Selected tab and current stepper step."
+      }
+    ],
+    "motion": [
+      {
+        "name": "state",
+        "value": "0.15s ease-out",
+        "purpose": "Button, input, dropzone background and border transitions; backdrop fade."
+      },
+      {
+        "name": "rise",
+        "value": "0.18s cubic-bezier(0.16, 1, 0.3, 1)",
+        "purpose": "Dialog and toast enter: fade in from 6px below."
+      },
+      {
+        "name": "progress",
+        "value": "width 0.3s ease-out",
+        "purpose": "Progress bar fill."
+      },
+      {
+        "name": "reduced-motion",
+        "value": "animation: none; transition: none",
+        "purpose": "Applied globally under prefers-reduced-motion: reduce."
+      }
+    ],
+    "breakpoints": []
+  },
+  "components": [
+    {
+      "name": "Primary Button",
+      "kind": "button",
+      "refersTo": "button-primary",
+      "description": "Ink-filled button for the one main action of a screen (New run, Export to Excel, Start run).",
+      "html": "<button class=\"ds-btn ds-btn-primary\"><svg width=\"15\" height=\"15\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M5 12h14\"/><path d=\"M12 5v14\"/></svg>New run</button>",
+      "css": ":host{--paper:#ffffff;--paper-2:#f6f7f8;--paper-3:#eef0f2;--hairline:#e3e5e8;--line:#cfd3d8;--rule:#1c1d1f;--ink:#1c1d1f;--ink-2:#4a4f56;--muted:#646a72;--faint:#8c9198;--on-ink:#ffffff;--accent:#0072b2;--accent-soft:rgba(0,114,178,0.1);--running:#9a5b00;--failed:#b8321b;--heat:0,114,178;--r:7px;font-family:\"Archivo\",\"Ubuntu\",\"Noto Sans\",sans-serif;font-size:13.5px;line-height:1.45;color:var(--ink);font-variant-numeric:tabular-nums;} .ds-btn{display:inline-flex;align-items:center;gap:7px;border:1px solid var(--line);background:var(--paper);color:var(--ink);border-radius:var(--r);padding:7px 13px;font:inherit;font-weight:600;cursor:pointer;white-space:nowrap;transition:background .15s ease-out,border-color .15s ease-out;} .ds-btn:hover{background:var(--paper-2);border-color:var(--faint);} .ds-btn:active{background:var(--paper-3);} .ds-btn:focus-visible{outline:2px solid var(--accent);outline-offset:2px;} .ds-btn-primary{background:var(--ink);border-color:var(--ink);color:var(--on-ink);} .ds-btn-primary:hover{background:var(--ink-2);border-color:var(--ink-2);} .ds-btn-primary:active{background:var(--ink-2);}"
+    },
+    {
+      "name": "Secondary Button",
+      "kind": "button",
+      "refersTo": "button-secondary",
+      "description": "Bordered paper button for every other action.",
+      "html": "<button class=\"ds-btn\">Choose…</button>",
+      "css": ":host{--paper:#ffffff;--paper-2:#f6f7f8;--paper-3:#eef0f2;--hairline:#e3e5e8;--line:#cfd3d8;--rule:#1c1d1f;--ink:#1c1d1f;--ink-2:#4a4f56;--muted:#646a72;--faint:#8c9198;--on-ink:#ffffff;--accent:#0072b2;--accent-soft:rgba(0,114,178,0.1);--running:#9a5b00;--failed:#b8321b;--heat:0,114,178;--r:7px;font-family:\"Archivo\",\"Ubuntu\",\"Noto Sans\",sans-serif;font-size:13.5px;line-height:1.45;color:var(--ink);font-variant-numeric:tabular-nums;} .ds-btn{display:inline-flex;align-items:center;gap:7px;border:1px solid var(--line);background:var(--paper);color:var(--ink);border-radius:var(--r);padding:7px 13px;font:inherit;font-weight:600;cursor:pointer;white-space:nowrap;transition:background .15s ease-out,border-color .15s ease-out;} .ds-btn:hover{background:var(--paper-2);border-color:var(--faint);} .ds-btn:active{background:var(--paper-3);} .ds-btn:focus-visible{outline:2px solid var(--accent);outline-offset:2px;} "
+    },
+    {
+      "name": "Quiet Danger Button",
+      "kind": "button",
+      "refersTo": "button-quiet",
+      "description": "Borderless button; danger variant uses Failed Red text, never a red fill.",
+      "html": "<button class=\"ds-btn ds-btn-quiet ds-btn-danger\">Delete</button>",
+      "css": ":host{--paper:#ffffff;--paper-2:#f6f7f8;--paper-3:#eef0f2;--hairline:#e3e5e8;--line:#cfd3d8;--rule:#1c1d1f;--ink:#1c1d1f;--ink-2:#4a4f56;--muted:#646a72;--faint:#8c9198;--on-ink:#ffffff;--accent:#0072b2;--accent-soft:rgba(0,114,178,0.1);--running:#9a5b00;--failed:#b8321b;--heat:0,114,178;--r:7px;font-family:\"Archivo\",\"Ubuntu\",\"Noto Sans\",sans-serif;font-size:13.5px;line-height:1.45;color:var(--ink);font-variant-numeric:tabular-nums;} .ds-btn{display:inline-flex;align-items:center;gap:7px;border:1px solid var(--line);background:var(--paper);color:var(--ink);border-radius:var(--r);padding:7px 13px;font:inherit;font-weight:600;cursor:pointer;white-space:nowrap;transition:background .15s ease-out,border-color .15s ease-out;} .ds-btn:hover{background:var(--paper-2);border-color:var(--faint);} .ds-btn:active{background:var(--paper-3);} .ds-btn:focus-visible{outline:2px solid var(--accent);outline-offset:2px;} .ds-btn-quiet{border-color:transparent;background:none;color:var(--ink-2);} .ds-btn-quiet:hover{background:var(--paper-2);border-color:transparent;} .ds-btn-danger{color:var(--failed);}"
+    },
+    {
+      "name": "Text Input",
+      "kind": "input",
+      "refersTo": "input",
+      "description": "Paper input with Line border; number inputs right-aligned.",
+      "html": "<input class=\"ds-input\" type=\"text\" value=\"Wound swabs, Dec 18\">",
+      "css": ":host{--paper:#ffffff;--paper-2:#f6f7f8;--paper-3:#eef0f2;--hairline:#e3e5e8;--line:#cfd3d8;--rule:#1c1d1f;--ink:#1c1d1f;--ink-2:#4a4f56;--muted:#646a72;--faint:#8c9198;--on-ink:#ffffff;--accent:#0072b2;--accent-soft:rgba(0,114,178,0.1);--running:#9a5b00;--failed:#b8321b;--heat:0,114,178;--r:7px;font-family:\"Archivo\",\"Ubuntu\",\"Noto Sans\",sans-serif;font-size:13.5px;line-height:1.45;color:var(--ink);font-variant-numeric:tabular-nums;} .ds-input{font:inherit;color:var(--ink);border:1px solid var(--line);border-radius:6px;padding:6px 9px;background:var(--paper);transition:border-color .15s ease-out;} .ds-input:hover{border-color:var(--faint);} .ds-input:focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius:4px;}"
+    },
+    {
+      "name": "Filter Chips",
+      "kind": "chip",
+      "refersTo": "filter-chip",
+      "description": "Editable pill filters; a chip changed from its default turns blue-soft.",
+      "html": "<div class=\"ds-strip\"><label class=\"ds-chip\">Identity ≥ <input value=\"80\"><span class=\"ds-unit\">%</span></label><label class=\"ds-chip ds-changed\">Query cover ≥ <input value=\"50\"><span class=\"ds-unit\">%</span></label></div>",
+      "css": ":host{--paper:#ffffff;--paper-2:#f6f7f8;--paper-3:#eef0f2;--hairline:#e3e5e8;--line:#cfd3d8;--rule:#1c1d1f;--ink:#1c1d1f;--ink-2:#4a4f56;--muted:#646a72;--faint:#8c9198;--on-ink:#ffffff;--accent:#0072b2;--accent-soft:rgba(0,114,178,0.1);--running:#9a5b00;--failed:#b8321b;--heat:0,114,178;--r:7px;font-family:\"Archivo\",\"Ubuntu\",\"Noto Sans\",sans-serif;font-size:13.5px;line-height:1.45;color:var(--ink);font-variant-numeric:tabular-nums;} .ds-strip{display:flex;gap:6px;padding:11px 28px;background:var(--paper-2);font-size:12.5px;} .ds-chip{display:inline-flex;align-items:center;gap:4px;border:1px solid var(--line);background:var(--paper);border-radius:999px;padding:1px 3px 1px 10px;color:var(--ink-2);white-space:nowrap;} .ds-chip input{border:0;background:transparent;width:46px;padding:3px 2px;font:inherit;font-weight:650;color:var(--ink);text-align:right;} .ds-chip input:focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius:4px;} .ds-unit{color:var(--muted);padding-right:6px;} .ds-changed{border-color:var(--accent);background:var(--accent-soft);color:var(--ink);}"
+    },
+    {
+      "name": "Tabs",
+      "kind": "nav",
+      "refersTo": "tab",
+      "description": "Result view tabs with faint counts and an ink underline on the selected tab.",
+      "html": "<div class=\"ds-tabs\"><button class=\"ds-tab\" aria-selected=\"true\">Summary<span class=\"ds-count\">9</span></button><button class=\"ds-tab\">Samples<span class=\"ds-count\">6</span></button><button class=\"ds-tab\">Reads<span class=\"ds-count\">22,860</span></button></div>",
+      "css": ":host{--paper:#ffffff;--paper-2:#f6f7f8;--paper-3:#eef0f2;--hairline:#e3e5e8;--line:#cfd3d8;--rule:#1c1d1f;--ink:#1c1d1f;--ink-2:#4a4f56;--muted:#646a72;--faint:#8c9198;--on-ink:#ffffff;--accent:#0072b2;--accent-soft:rgba(0,114,178,0.1);--running:#9a5b00;--failed:#b8321b;--heat:0,114,178;--r:7px;font-family:\"Archivo\",\"Ubuntu\",\"Noto Sans\",sans-serif;font-size:13.5px;line-height:1.45;color:var(--ink);font-variant-numeric:tabular-nums;} .ds-tabs{display:flex;gap:2px;border-bottom:1px solid var(--hairline);padding:0 28px;} .ds-tab{border:0;background:none;padding:9px 12px 10px;color:var(--muted);font:inherit;font-weight:600;cursor:pointer;box-shadow:inset 0 -2px transparent;} .ds-tab:hover{color:var(--ink);} .ds-tab[aria-selected=true]{color:var(--ink);box-shadow:inset 0 -2px var(--ink);} .ds-tab:focus-visible{outline:2px solid var(--accent);outline-offset:2px;} .ds-count{margin-left:6px;color:var(--faint);font-weight:400;}"
+    },
+    {
+      "name": "Run List Entry",
+      "kind": "nav",
+      "refersTo": "run-item",
+      "description": "Two-line sidebar run entry with a status word and, when running, a 2px amber progress line.",
+      "html": "<div class=\"ds-list\"><button class=\"ds-run\"><span class=\"ds-name\">Sputum panel B</span><span class=\"ds-line\"><span>Dec 20, 2026, 8 samples</span><span class=\"ds-status ds-running\">Running</span></span><span class=\"ds-progress\"><span style=\"width:40%\"></span></span></button><button class=\"ds-run ds-active\"><span class=\"ds-name\">Wound swabs, Dec 18</span><span class=\"ds-line\"><span>Dec 18, 2026, 6 samples</span></span></button><button class=\"ds-run\"><span class=\"ds-name\">Urine pilot</span><span class=\"ds-line\"><span>Dec 9, 2026, 4 samples</span><span class=\"ds-status ds-failed\">Failed</span></span></button></div>",
+      "css": ":host{--paper:#ffffff;--paper-2:#f6f7f8;--paper-3:#eef0f2;--hairline:#e3e5e8;--line:#cfd3d8;--rule:#1c1d1f;--ink:#1c1d1f;--ink-2:#4a4f56;--muted:#646a72;--faint:#8c9198;--on-ink:#ffffff;--accent:#0072b2;--accent-soft:rgba(0,114,178,0.1);--running:#9a5b00;--failed:#b8321b;--heat:0,114,178;--r:7px;font-family:\"Archivo\",\"Ubuntu\",\"Noto Sans\",sans-serif;font-size:13.5px;line-height:1.45;color:var(--ink);font-variant-numeric:tabular-nums;} .ds-list{width:228px;} .ds-run{display:block;width:100%;text-align:left;border:0;background:none;border-radius:var(--r);padding:8px 9px;cursor:pointer;color:var(--ink);font:inherit;} .ds-run:hover{background:var(--paper-2);} .ds-run:focus-visible{outline:2px solid var(--accent);outline-offset:2px;} .ds-active{background:var(--paper-3);} .ds-name{display:block;font-weight:500;} .ds-active .ds-name{font-weight:650;} .ds-line{display:flex;justify-content:space-between;gap:8px;color:var(--muted);font-size:12.5px;} .ds-status{font-weight:600;} .ds-running{color:var(--running);} .ds-failed{color:var(--failed);} .ds-progress{display:block;height:2px;background:var(--hairline);margin-top:6px;border-radius:2px;overflow:hidden;} .ds-progress span{display:block;height:100%;background:var(--running);}"
+    },
+    {
+      "name": "Journal Table with Heat",
+      "kind": "custom",
+      "refersTo": "",
+      "description": "Summary table: ink header rule, hairline rows, italic binomials, right-aligned tabular counts tinted by the single-hue heat ramp, closing ink rule.",
+      "html": "<table class=\"ds-table\"><thead><tr><th>Species</th><th class=\"n\">Total reads</th><th class=\"n\">barcode01</th><th class=\"n\">barcode02</th></tr></thead><tbody><tr><td><em>Staphylococcus aureus</em></td><td class=\"n ds-solid\">4,637</td><td class=\"n ds-solid\">3,354</td><td class=\"n\" style=\"background:rgba(var(--heat),0.26)\">478</td></tr><tr><td><em>Proteus mirabilis</em></td><td class=\"n\" style=\"background:rgba(var(--heat),0.22)\">738</td><td class=\"n\"></td><td class=\"n\"></td></tr><tr><td class=\"ds-muted\">No hit</td><td class=\"n\">2,118</td><td class=\"n\">310</td><td class=\"n\">212</td></tr></tbody></table>",
+      "css": ":host{--paper:#ffffff;--paper-2:#f6f7f8;--paper-3:#eef0f2;--hairline:#e3e5e8;--line:#cfd3d8;--rule:#1c1d1f;--ink:#1c1d1f;--ink-2:#4a4f56;--muted:#646a72;--faint:#8c9198;--on-ink:#ffffff;--accent:#0072b2;--accent-soft:rgba(0,114,178,0.1);--running:#9a5b00;--failed:#b8321b;--heat:0,114,178;--r:7px;font-family:\"Archivo\",\"Ubuntu\",\"Noto Sans\",sans-serif;font-size:13.5px;line-height:1.45;color:var(--ink);font-variant-numeric:tabular-nums;} .ds-table{border-collapse:collapse;font-size:13px;border-bottom:1.5px solid var(--rule);} .ds-table th{text-align:left;font-weight:600;font-size:12.5px;color:var(--ink-2);padding:9px 10px;border-bottom:1.5px solid var(--rule);white-space:nowrap;} .ds-table td{padding:7px 10px;border-bottom:1px solid var(--hairline);white-space:nowrap;} .ds-table .n{text-align:right;min-width:96px;} .ds-solid{background:rgb(var(--heat));color:var(--on-ink);} .ds-muted{color:var(--muted);}"
+    },
+    {
+      "name": "Segmented Switch",
+      "kind": "custom",
+      "refersTo": "segmented-on",
+      "description": "Theme and language switches; the pressed segment is filled ink.",
+      "html": "<div class=\"ds-seg\" role=\"group\"><button aria-pressed=\"true\">EN</button><button aria-pressed=\"false\">TR</button></div>",
+      "css": ":host{--paper:#ffffff;--paper-2:#f6f7f8;--paper-3:#eef0f2;--hairline:#e3e5e8;--line:#cfd3d8;--rule:#1c1d1f;--ink:#1c1d1f;--ink-2:#4a4f56;--muted:#646a72;--faint:#8c9198;--on-ink:#ffffff;--accent:#0072b2;--accent-soft:rgba(0,114,178,0.1);--running:#9a5b00;--failed:#b8321b;--heat:0,114,178;--r:7px;font-family:\"Archivo\",\"Ubuntu\",\"Noto Sans\",sans-serif;font-size:13.5px;line-height:1.45;color:var(--ink);font-variant-numeric:tabular-nums;} .ds-seg{display:inline-flex;border:1px solid var(--line);border-radius:var(--r);overflow:hidden;} .ds-seg button{border:0;background:none;padding:4px 8px;cursor:pointer;color:var(--muted);font:inherit;font-size:12.5px;} .ds-seg button+button{border-left:1px solid var(--line);} .ds-seg button:hover{color:var(--ink);} .ds-seg button:focus-visible{outline:2px solid var(--accent);outline-offset:-2px;} .ds-seg button[aria-pressed=true]{background:var(--ink);color:var(--on-ink);}"
+    }
+  ],
+  "narrative": {
+    "northStar": "The Journal Table",
+    "overview": "Every results screen reads like a table typeset for a published paper: black ink on white paper, one strong rule under the header and one closing the table, hairlines between rows, italic binomials, tabular figures right-aligned. The only colour that carries data is a single colour-blind-safe blue (Okabe-Ito #0072b2), which tints read counts by magnitude, marks what the user has selected or changed, and draws the focus ring. Everything else is ink at four strengths.\n\nThe chrome stays out of the table's way. The left column sits on the same paper as the content, separated by a hairline rather than a coloured rail; runs are two-line text entries; status is a word, not a dot. Depth is tonal (paper, paper-2, paper-3) and shadows exist only on things that float above the page (dialog, toast). The dark theme is the same document printed on graphite: pale ink on #16181b, with the blue lifted to sky (#56b4e9) so it holds contrast.\n\nThe world explicitly rejects the navy-sidebar-plus-bright-CTA dashboard, coloured status dots, a green \"success\" colour, and charts or plots of any kind (a user decision; tables and numbers carry the result).",
+    "keyCharacteristics": [
+      "Paper and ink, light and dark, both first-class.",
+      "One data hue: Okabe-Ito blue for heat, selection, changed state and focus.",
+      "Status as ink words: amber for running, red for failed, plain ink for everything else.",
+      "Archivo throughout; Source Code Pro only for machine strings (read IDs, accessions, file paths).",
+      "Tabular figures everywhere; counts right-aligned with locale thousands separators.",
+      "Printed-table rules: a 1.5px ink rule under headers and closing the table.",
+      "English and Turkish strings share every layout; nothing is sized to one language."
+    ],
+    "rules": [
+      {
+        "name": "The One Data Hue Rule",
+        "body": "Okabe-Ito blue is the only hue that carries meaning about data or the user's choices. It never fills a button, a header, the sidebar, or a status.",
+        "section": "colors"
+      },
+      {
+        "name": "The Status Is a Word Rule",
+        "body": "Run state is written, never dotted: amber \"Running\", red \"Failed\", ink for Finished, Stopped and Not started. There is no green state; success is the absence of alarm.",
+        "section": "colors"
+      },
+      {
+        "name": "The Heat Ramp Rule",
+        "body": "Summary read-count cells (Total reads and every barcode column) are tinted against their column maximum with `f = (value / max)^0.65`: the cell is the blue at alpha `0.08 + (top - 0.08) * f` with ink text, where `top` is 0.58 in light and 0.45 in dark, so ink stays above 4.5:1 on every cell. There is no solid band; the ramp is continuous. \"No hit\" and \"Unassigned\" rows and zero values are never tinted, and zeros render blank.",
+        "section": "colors"
+      },
+      {
+        "name": "The Binomial Rule",
+        "body": "Genus and species names are italic wherever they appear: the Genus, Species and Scientific name columns, the Summary's first column at genus or species rank, and the `Taxon` component. Higher ranks, \"No hit\" and \"Unassigned\" stay roman.",
+        "section": "typography"
+      },
+      {
+        "name": "The Fixed Precision Rule",
+        "body": "A column shows one precision on every row: percentages to 2 decimals, Mean Q and bitscore to 1, e-values as exponentials with 2 decimals, counts as rounded integers with locale separators (en-US or tr-TR following the UI language).",
+        "section": "typography"
+      },
+      {
+        "name": "The Printed Rule Rule",
+        "body": "Tables open with a 1.5px ink rule under the header and close with a 1.5px ink rule after the last row; rows between are 1px hairlines. The grid's only vertical line separates the frozen first column.",
+        "section": "elevation"
+      }
+    ],
+    "dos": [
+      "**Do** keep results on paper (#ffffff / #16181b) with ink text and close every table with the 1.5px ink rule.",
+      "**Do** use Okabe-Ito blue (#0072b2 / #56b4e9) only for heat, selection, changed state and focus.",
+      "**Do** write status as a word: amber (#9a5b00 / #e6a23c) for running, red (#b8321b / #f07a62) for failed, ink for the rest.",
+      "**Do** italicise genus and species names and keep higher ranks roman.",
+      "**Do** set every number in tabular figures, right-aligned, at a fixed precision per column, formatted for the active language.",
+      "**Do** set machine strings (read IDs, accessions, paths) in Source Code Pro 12.5px and nothing else.",
+      "**Do** design every screen for both themes and both languages; Turkish labels run longer and must not truncate controls.",
+      "**Do** respect `prefers-reduced-motion`; all animation and transition is switched off under it."
+    ],
+    "donts": [
+      "**Don't** add a green status or success colour; the nucleotide colours belong to the app icon only.",
+      "**Don't** use coloured status dots, badges or pills for run state.",
+      "**Don't** add charts, plots or sparklines; the table and its numbers are the result.",
+      "**Don't** colour the sidebar, fill buttons with blue, or add a second accent hue.",
+      "**Don't** put shadows on cards, rows or buttons; only the dialog and toast float.",
+      "**Don't** tint \"No hit\" or \"Unassigned\" rows in the heat ramp."
+    ]
+  }
+}

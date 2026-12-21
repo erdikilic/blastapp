@@ -65,6 +65,16 @@ const TR: Record<string, string> = {
   "Unassigned at phylum level": "Şube düzeyinde atanmamış",
   "Unassigned at kingdom level": "Âlem düzeyinde atanmamış",
   "Unassigned at domain level": "Âlem üstü düzeyinde atanmamış",
+  "Reads from {min} bp": "{min} bp ve üzeri okumalar",
+  "up to {max} bp": "en fazla {max} bp",
+  "minimum mean quality {q}": "en düşük ortalama kalite {q}",
+  "at most {n} reads per sample": "örnek başına en fazla {n} okuma",
+  "all reads": "tüm okumalar",
+  "{index}, at least {a} shared k-mers and a shared fraction of {r}":
+    "{index}, en az {a} ortak k-mer ve {r} ortak oran",
+  "{db} with {task}, E-value up to {e}, {n} hits kept per read":
+    "{db}, {task}, E-değeri en fazla {e}, okuma başına {n} eşleşme",
+  "Add host index file": "Konak indeksi dosyası ekle",
   // Shell
   "{n} sample": "{n} örnek",
   "{n} samples": "{n} örnek",
