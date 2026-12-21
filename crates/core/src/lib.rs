@@ -1,6 +1,8 @@
 //! Core library for BlastApp: ONT read QC, host depletion, BLAST, taxonomy, reports and export.
 
 pub mod blast;
+pub mod config;
+pub mod dbmanager;
 pub mod deacon;
 pub mod export;
 pub mod input;

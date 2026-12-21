@@ -9,7 +9,10 @@ use rust_xlsxwriter::{Format, FormatBorder, Workbook, Worksheet};
 use serde::Serialize;
 
 use crate::pipeline::RunSpec;
+use std::ops::Deref;
+
 use crate::report::{Cell, Report, Table};
+use crate::store::Store;
 
 /// Data rows per sheet (Excel limit 1,048,576 minus the header row).
 pub const MAX_SHEET_ROWS: u64 = 1_048_575;
@@ -121,10 +124,10 @@ fn add_table_sheet(wb: &mut Workbook, name: &str, table: &Table, st: &Styles) ->
 }
 
 /// Writes a streamed view to one or more sheets (`Hits`, `Hits 2`, …).
-fn add_streamed_sheets(
+fn add_streamed_sheets<S: Deref<Target = Store>>(
     wb: &mut Workbook,
     base: &str,
-    report: &Report,
+    report: &Report<S>,
     sql: &str,
     st: &Styles,
     summary: &mut ExportSummary,
@@ -176,7 +179,11 @@ fn new_stream_sheet(
     Ok(wb.worksheets_mut().len() - 1)
 }
 
-fn parameters_table(spec: &RunSpec, report: &Report, extra: &[(String, String)]) -> Table {
+fn parameters_table<S: Deref<Target = Store>>(
+    spec: &RunSpec,
+    report: &Report<S>,
+    extra: &[(String, String)],
+) -> Table {
     let mut rows: Vec<(String, String)> = vec![
         ("Run".into(), spec.name.clone()),
         ("Created".into(), spec.created.clone()),
@@ -234,8 +241,8 @@ fn parameters_table(spec: &RunSpec, report: &Report, extra: &[(String, String)])
 
 /// Writes the report to an .xlsx workbook.
 /// `extra` adds rows to the Parameters sheet (e.g. tool and database versions).
-pub fn export_xlsx(
-    report: &Report,
+pub fn export_xlsx<S: Deref<Target = Store>>(
+    report: &Report<S>,
     spec: &RunSpec,
     path: &Path,
     options: &ExportOptions,
@@ -297,7 +304,11 @@ fn tsv_field(cell: &Cell) -> String {
 }
 
 /// Streams a report view (`sql`) to a TSV file. Returns the number of data rows.
-pub fn export_tsv(report: &Report, sql: &str, path: &Path) -> Result<u64> {
+pub fn export_tsv<S: Deref<Target = Store>>(
+    report: &Report<S>,
+    sql: &str,
+    path: &Path,
+) -> Result<u64> {
     let mut w =
         BufWriter::new(File::create(path).with_context(|| format!("creating {}", path.display()))?);
     let columns = report.columns(sql)?;

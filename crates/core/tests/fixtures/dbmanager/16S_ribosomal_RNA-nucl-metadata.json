@@ -1,0 +1,16 @@
+{
+  "dbname": "16S_ribosomal_RNA",
+  "version": "1.1",
+  "dbtype": "Nucleotide",
+  "description": "16S ribosomal RNA (Bacteria and Archaea type strains)",
+  "number-of-letters": 40064577,
+  "number-of-sequences": 27657,
+  "files": [
+    "ftp://ftp.ncbi.nlm.nih.gov/blast/db/16S_ribosomal_RNA.tar.gz"
+  ],
+  "last-updated": "2026-12-15T00:00:00",
+  "bytes-total": 18424015,
+  "bytes-to-cache": 10477192,
+  "number-of-volumes": 1,
+  "bytes-total-compressed": 72953869
+}

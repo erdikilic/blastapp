@@ -21,6 +21,42 @@ use crate::tools::{self, Tool};
 
 pub const RUN_FILE: &str = "run.json";
 pub const DB_FILE: &str = "results.duckdb";
+pub const STATE_FILE: &str = "state.json";
+
+/// Run state stored next to the database so runs can be listed without opening it.
+#[derive(Debug, Clone, Serialize, Deserialize, PartialEq)]
+pub struct RunState {
+    pub status: RunStatus,
+    pub updated: String,
+    pub message: Option<String>,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub enum RunStatus {
+    Created,
+    Running,
+    Finished,
+    Cancelled,
+    Failed,
+}
+
+pub fn read_state(dir: &Path) -> Option<RunState> {
+    let text = std::fs::read_to_string(dir.join(STATE_FILE)).ok()?;
+    serde_json::from_str(&text).ok()
+}
+
+pub fn write_state(dir: &Path, status: RunStatus, message: Option<String>) -> Result<()> {
+    let state = RunState {
+        status,
+        updated: chrono::Local::now().to_rfc3339(),
+        message,
+    };
+    let tmp = dir.join(format!("{STATE_FILE}.tmp"));
+    std::fs::write(&tmp, serde_json::to_string_pretty(&state)?)?;
+    std::fs::rename(tmp, dir.join(STATE_FILE))?;
+    Ok(())
+}
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct RunSpec {
@@ -132,6 +168,7 @@ pub fn create(
         store.add_sample(&s.name, i as i32, s.files.len() as i32)?;
     }
     store.set_meta("params", &serde_json::to_string(&run.spec.params)?)?;
+    write_state(&run.dir, RunStatus::Created, None)?;
     Ok(run)
 }
 
@@ -185,6 +222,18 @@ pub fn preflight(params: &RunParams) -> Vec<String> {
 /// Runs or resumes all samples. Sample failures are reported and do not stop the run;
 /// cancellation stops it.
 pub fn execute(run: &Run, cancel: &CancelToken, on_event: &(dyn Fn(Event) + Sync)) -> Result<()> {
+    write_state(&run.dir, RunStatus::Running, None)?;
+    let result = execute_inner(run, cancel, on_event);
+    let (status, message) = match &result {
+        Ok(()) => (RunStatus::Finished, None),
+        Err(e) if is_cancelled_error(e) => (RunStatus::Cancelled, None),
+        Err(e) => (RunStatus::Failed, Some(format!("{e:#}"))),
+    };
+    write_state(&run.dir, status, message)?;
+    result
+}
+
+fn execute_inner(run: &Run, cancel: &CancelToken, on_event: &(dyn Fn(Event) + Sync)) -> Result<()> {
     let problems = preflight(&run.spec.params);
     if !problems.is_empty() {
         bail!("cannot start run:\n- {}", problems.join("\n- "));

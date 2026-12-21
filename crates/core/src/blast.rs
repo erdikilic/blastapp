@@ -112,7 +112,7 @@ pub fn parse_line(line: &str) -> Result<Hit> {
         staxids,
         sscinames: na(f[17]),
         // stitle is last; rejoin in case it contains tabs.
-        stitle: f[18..].join(" "),
+        stitle: na(&f[18..].join(" ")),
     })
 }
 

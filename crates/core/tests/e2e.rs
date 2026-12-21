@@ -120,8 +120,14 @@ fn full_run() {
         eprintln!("skipping: tools not found (run packaging/fetch-tools.sh)");
         return;
     }
+    // BLASTAPP_DEMO_DIR keeps the generated data (demo input for the desktop app).
     let t = tempfile::tempdir().unwrap();
-    let root = t.path();
+    let keep = std::env::var_os("BLASTAPP_DEMO_DIR").map(std::path::PathBuf::from);
+    if let Some(k) = &keep {
+        let _ = fs::remove_dir_all(k);
+        fs::create_dir_all(k).unwrap();
+    }
+    let root = keep.as_deref().unwrap_or(t.path());
     let mut rng = Rng(0x9E3779B97F4A7C15);
 
     let ecoli = rng.seq(30_000);

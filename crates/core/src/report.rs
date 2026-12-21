@@ -7,6 +7,7 @@
 //! - Summary: read and hit counts per taxon at a chosen rank, per sample.
 
 use std::collections::HashMap;
+use std::ops::Deref;
 use std::sync::atomic::{AtomicU64, Ordering};
 
 use anyhow::Result;
@@ -127,21 +128,22 @@ pub fn query_table(conn: &Connection, sql: &str, args: &[&dyn duckdb::ToSql]) ->
 fn lineage_select(alias: &str) -> String {
     Rank::ALL
         .iter()
-        .map(|r| format!("{alias}.\"{c}\" AS \"{c}\"", c = r.column()))
+        .map(|r| format!("{alias}.\"{}\" AS \"{}\"", r.column(), r.label()))
         .collect::<Vec<_>>()
         .join(", ")
 }
 
 static REPORT_ID: AtomicU64 = AtomicU64::new(1);
 
-pub struct Report<'a> {
-    store: &'a Store,
+/// A filtered view of a run. `S` is any handle to the store (`&Store`, `Box<Store>`, …).
+pub struct Report<S: Deref<Target = Store>> {
+    store: S,
     pub filter: ReportFilter,
     hits_table: String,
     assign_table: String,
 }
 
-impl Drop for Report<'_> {
+impl<S: Deref<Target = Store>> Drop for Report<S> {
     fn drop(&mut self) {
         let _ = self.store.conn().execute_batch(&format!(
             "DROP TABLE IF EXISTS {}; DROP TABLE IF EXISTS {};",
@@ -150,9 +152,9 @@ impl Drop for Report<'_> {
     }
 }
 
-impl<'a> Report<'a> {
+impl<S: Deref<Target = Store>> Report<S> {
     /// Materializes `filtered_hits` and `read_assign` for `filter`.
-    pub fn build(store: &'a Store, filter: ReportFilter) -> Result<Self> {
+    pub fn build(store: S, filter: ReportFilter) -> Result<Self> {
         let id = REPORT_ID.fetch_add(1, Ordering::Relaxed);
         let report = Self {
             store,
@@ -161,7 +163,7 @@ impl<'a> Report<'a> {
             assign_table: format!("report_assign_{id}"),
         };
         let filter = &report.filter;
-        let conn = store.conn();
+        let conn = report.store.conn();
         conn.execute(
             &report.bind(
                 "CREATE OR REPLACE TEMP TABLE filtered_hits AS
@@ -198,6 +200,55 @@ impl<'a> Report<'a> {
         self.store.conn()
     }
 
+    pub fn store(&self) -> &Store {
+        &self.store
+    }
+
+    /// One page of a view, optionally sorted by a column name.
+    pub fn page(&self, view: View, sort: Option<&Sort>, offset: u64, limit: u64) -> Result<Table> {
+        let base = match view {
+            View::Summary | View::Samples => {
+                let mut t = if view == View::Summary {
+                    self.summary_matrix()?
+                } else {
+                    self.samples()?
+                };
+                if let Some(sort) = sort {
+                    sort_rows(&mut t, sort);
+                }
+                return Ok(t);
+            }
+            View::Reads => self.reads_sql(None, 0),
+            View::Hits => self.hits_sql(None, 0),
+        };
+        let order = match sort {
+            Some(s) => {
+                let cols = self.columns(&base)?;
+                if !cols.iter().any(|c| c == &s.column) {
+                    anyhow::bail!("unknown column {:?}", s.column);
+                }
+                format!(
+                    "ORDER BY \"{}\" {} NULLS LAST",
+                    s.column.replace('"', "\"\""),
+                    if s.descending { "DESC" } else { "ASC" }
+                )
+            }
+            None => String::new(),
+        };
+        let sql = format!("SELECT * FROM ({base}) {order} LIMIT {limit} OFFSET {offset}");
+        query_table(self.conn(), &sql, &[])
+    }
+
+    /// Total rows of a view.
+    pub fn total(&self, view: View) -> Result<u64> {
+        match view {
+            View::Summary => Ok(self.summary_matrix()?.rows.len() as u64),
+            View::Samples => Ok(self.store.samples()?.len() as u64),
+            View::Reads => self.count("reads"),
+            View::Hits => self.count("hits"),
+        }
+    }
+
     /// Substitutes this report's temp table names into `sql`.
     fn bind(&self, sql: String) -> String {
         sql.replace("filtered_hits", &self.hits_table)
@@ -209,7 +260,8 @@ impl<'a> Report<'a> {
         query_table(
             self.conn(),
             &self.bind(
-            "SELECT s.sample AS \"Sample\", s.files AS \"Files\", s.status AS \"Status\",
+            "SELECT s.sample AS \"Sample\", s.files AS \"Files\", CASE s.status WHEN 'blasted' THEN 'Done' WHEN 'failed' THEN 'Failed'
+                         WHEN 'prepared' THEN 'Incomplete' ELSE 'Not started' END AS \"Status\",
                     s.reads_in AS \"Reads in\", s.bases_in AS \"Bases in\", s.n50_in AS \"N50 in\",
                     s.reads_qc AS \"Reads after QC\", s.n50_qc AS \"N50 after QC\",
                     s.reads_host AS \"Host reads\",
@@ -367,9 +419,13 @@ impl<'a> Report<'a> {
     pub fn summary_matrix(&self) -> Result<Table> {
         let long = self.summary_long()?;
         let idx = |name: &str| long.columns.iter().position(|c| c == name);
-        let (Some(i_sample), Some(i_taxon), Some(i_reads)) =
-            (idx("sample"), idx("taxon"), idx("reads"))
-        else {
+        let (Some(i_sample), Some(i_taxon), Some(i_reads), Some(i_hits), Some(i_ident)) = (
+            idx("sample"),
+            idx("taxon"),
+            idx("reads"),
+            idx("hits"),
+            idx("mean_identity"),
+        ) else {
             anyhow::bail!("summary query returned unexpected columns");
         };
         let rank = self.filter.rank;
@@ -385,48 +441,74 @@ impl<'a> Report<'a> {
             .into_iter()
             .map(|s| s.sample)
             .collect();
+
+        struct Acc {
+            lineage: Vec<Cell>,
+            per_sample: Vec<i64>,
+            hits: i64,
+            ident_sum: f64,
+            ident_reads: i64,
+        }
         let mut order: Vec<String> = Vec::new();
-        let mut counts: HashMap<String, (Vec<Cell>, Vec<i64>)> = HashMap::new();
+        let mut acc: HashMap<String, Acc> = HashMap::new();
         for row in &long.rows {
-            let Cell::Text(taxon) = &row[i_taxon] else {
-                continue;
-            };
-            let Cell::Text(sample) = &row[i_sample] else {
+            let (Cell::Text(taxon), Cell::Text(sample)) = (&row[i_taxon], &row[i_sample]) else {
                 continue;
             };
             let reads = row[i_reads].as_f64().unwrap_or(0.0) as i64;
-            let entry = counts.entry(taxon.clone()).or_insert_with(|| {
+            let a = acc.entry(taxon.clone()).or_insert_with(|| {
                 order.push(taxon.clone());
-                (
-                    lineage_cols.iter().map(|(_, i)| row[*i].clone()).collect(),
-                    vec![0; samples.len()],
-                )
+                Acc {
+                    lineage: lineage_cols.iter().map(|(_, i)| row[*i].clone()).collect(),
+                    per_sample: vec![0; samples.len()],
+                    hits: 0,
+                    ident_sum: 0.0,
+                    ident_reads: 0,
+                }
             });
             for (j, (_, i)) in lineage_cols.iter().enumerate() {
-                if entry.0[j] == Cell::Null {
-                    entry.0[j] = row[*i].clone();
+                if a.lineage[j] == Cell::Null {
+                    a.lineage[j] = row[*i].clone();
                 }
             }
             if let Some(si) = samples.iter().position(|s| s == sample) {
-                entry.1[si] += reads;
+                a.per_sample[si] += reads;
+            }
+            a.hits += row[i_hits].as_f64().unwrap_or(0.0) as i64;
+            if let Some(m) = row[i_ident].as_f64() {
+                a.ident_sum += m * reads as f64;
+                a.ident_reads += reads;
             }
         }
 
-        let mut columns: Vec<String> = lineage_cols.iter().map(|(l, _)| l.clone()).collect();
-        columns.push(rank.label().to_string());
-        columns.push("Total reads".into());
+        let mut columns = vec![
+            rank.label().to_string(),
+            "Total reads".into(),
+            "Hits".into(),
+            "Mean identity %".into(),
+        ];
         columns.extend(samples.iter().cloned());
+        columns.extend(lineage_cols.iter().map(|(l, _)| l.clone()));
 
         let special = |t: &str| t == NO_HIT || t.starts_with("Unassigned at ");
         let mut rows: Vec<(bool, i64, Vec<Cell>)> = order
             .into_iter()
             .map(|taxon| {
-                let (lin, per) = counts.remove(&taxon).expect("taxon present");
-                let total: i64 = per.iter().sum();
-                let mut cells = lin;
-                cells.push(Cell::Text(taxon.clone()));
-                cells.push(Cell::Int(total));
-                cells.extend(per.into_iter().map(Cell::Int));
+                let a = acc.remove(&taxon).expect("taxon present");
+                let total: i64 = a.per_sample.iter().sum();
+                let ident = if a.ident_reads > 0 {
+                    Cell::Float((a.ident_sum / a.ident_reads as f64 * 100.0).round() / 100.0)
+                } else {
+                    Cell::Null
+                };
+                let mut cells = vec![
+                    Cell::Text(taxon.clone()),
+                    Cell::Int(total),
+                    Cell::Int(a.hits),
+                    ident,
+                ];
+                cells.extend(a.per_sample.into_iter().map(Cell::Int));
+                cells.extend(a.lineage);
                 (special(&taxon), total, cells)
             })
             .collect();
@@ -435,6 +517,109 @@ impl<'a> Report<'a> {
         Ok(Table {
             columns,
             rows: rows.into_iter().map(|r| r.2).collect(),
+        })
+    }
+
+    /// Dashboard data: per-sample pipeline counts, composition and identity distribution.
+    pub fn overview(&self, top_taxa: usize) -> Result<Overview> {
+        let samples = self.store.samples()?;
+        let classified: HashMap<String, i64> = {
+            let t = query_table(
+                self.conn(),
+                &self.bind("SELECT sample, count(*) FROM read_assign GROUP BY sample".into()),
+                &[],
+            )?;
+            t.rows
+                .into_iter()
+                .filter_map(|r| match (&r[0], r[1].as_f64()) {
+                    (Cell::Text(s), Some(n)) => Some((s.clone(), n as i64)),
+                    _ => None,
+                })
+                .collect()
+        };
+        let sample_rows: Vec<SampleOverview> = samples
+            .iter()
+            .map(|s| SampleOverview {
+                sample: s.sample.clone(),
+                status: s.status.clone(),
+                reads_in: s.reads_in.unwrap_or(0),
+                bases_in: s.bases_in.unwrap_or(0),
+                n50: s.n50_in.unwrap_or(0),
+                reads_qc: s.reads_qc.unwrap_or(0),
+                reads_host: s.reads_host.unwrap_or(0),
+                reads_searched: s.reads_blast.unwrap_or(0),
+                reads_classified: classified.get(&s.sample).copied().unwrap_or(0),
+            })
+            .collect();
+
+        // Composition: top taxa by total reads, the rest grouped.
+        let long = self.summary_long()?;
+        let ci = |n: &str| long.columns.iter().position(|c| c == n);
+        let (Some(i_s), Some(i_t), Some(i_r)) = (ci("sample"), ci("taxon"), ci("reads")) else {
+            anyhow::bail!("summary query returned unexpected columns");
+        };
+        let is_unclassified = |t: &str| t == NO_HIT || t.starts_with("Unassigned at ");
+        let mut totals: HashMap<String, i64> = HashMap::new();
+        for r in &long.rows {
+            if let Cell::Text(t) = &r[i_t]
+                && !is_unclassified(t)
+            {
+                *totals.entry(t.clone()).or_default() += r[i_r].as_f64().unwrap_or(0.0) as i64;
+            }
+        }
+        let mut ranked: Vec<(String, i64)> = totals.into_iter().collect();
+        ranked.sort_by(|a, b| b.1.cmp(&a.1).then(a.0.cmp(&b.0)));
+        let taxa_count = ranked.len();
+        let mut categories: Vec<String> =
+            ranked.iter().take(top_taxa).map(|t| t.0.clone()).collect();
+        let has_other = ranked.len() > top_taxa;
+        if has_other {
+            categories.push(OTHER.into());
+        }
+        categories.push(UNCLASSIFIED.into());
+        let mut composition: Vec<Vec<i64>> = vec![vec![0; categories.len()]; samples.len()];
+        for r in &long.rows {
+            let (Cell::Text(sample), Cell::Text(taxon)) = (&r[i_s], &r[i_t]) else {
+                continue;
+            };
+            let Some(si) = samples.iter().position(|s| &s.sample == sample) else {
+                continue;
+            };
+            let cat = if is_unclassified(taxon) {
+                UNCLASSIFIED
+            } else if categories.iter().any(|c| c == taxon) {
+                taxon.as_str()
+            } else {
+                OTHER
+            };
+            if let Some(ci) = categories.iter().position(|c| c == cat) {
+                composition[si][ci] += r[i_r].as_f64().unwrap_or(0.0) as i64;
+            }
+        }
+
+        let hist = query_table(
+            self.conn(),
+            &self.bind(
+                "SELECT CAST(floor(best_pident) AS INTEGER) AS b, count(*) FROM read_assign
+                 WHERE best_pident IS NOT NULL GROUP BY b ORDER BY b"
+                    .into(),
+            ),
+            &[],
+        )?;
+        let identity: Vec<(i64, i64)> = hist
+            .rows
+            .iter()
+            .filter_map(|r| Some((r[0].as_f64()? as i64, r[1].as_f64()? as i64)))
+            .collect();
+
+        Ok(Overview {
+            rank: self.filter.rank,
+            samples: sample_rows,
+            categories,
+            composition,
+            identity,
+            taxa_count,
+            hits: self.count("hits")?,
         })
     }
 
@@ -449,6 +634,84 @@ impl<'a> Report<'a> {
             .query_row(&self.bind(sql.into()), [], |r| r.get(0))?;
         Ok(n as u64)
     }
+}
+
+pub const OTHER: &str = "Other";
+pub const UNCLASSIFIED: &str = "Unclassified";
+
+#[derive(Debug, Clone, Serialize)]
+pub struct SampleOverview {
+    pub sample: String,
+    pub status: String,
+    pub reads_in: i64,
+    pub bases_in: i64,
+    pub n50: i64,
+    pub reads_qc: i64,
+    pub reads_host: i64,
+    pub reads_searched: i64,
+    pub reads_classified: i64,
+}
+
+#[derive(Debug, Clone, Serialize)]
+pub struct Overview {
+    pub rank: Rank,
+    pub samples: Vec<SampleOverview>,
+    /// Composition categories: top taxa, then "Other" (if any) and "Unclassified".
+    pub categories: Vec<String>,
+    /// Reads per sample (outer, same order as `samples`) and category (inner).
+    pub composition: Vec<Vec<i64>>,
+    /// (identity percent bin, reads) for each read's best hit.
+    pub identity: Vec<(i64, i64)>,
+    /// Distinct named taxa at the rank.
+    pub taxa_count: usize,
+    pub hits: u64,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "lowercase")]
+pub enum View {
+    Summary,
+    Samples,
+    Reads,
+    Hits,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct Sort {
+    pub column: String,
+    pub descending: bool,
+}
+
+fn compare_cells(a: &Cell, b: &Cell) -> std::cmp::Ordering {
+    use std::cmp::Ordering;
+    match (a, b) {
+        (Cell::Null, Cell::Null) => Ordering::Equal,
+        (Cell::Null, _) => Ordering::Greater,
+        (_, Cell::Null) => Ordering::Less,
+        (Cell::Text(x), Cell::Text(y)) => x.to_lowercase().cmp(&y.to_lowercase()),
+        _ => match (a.as_f64(), b.as_f64()) {
+            (Some(x), Some(y)) => x.total_cmp(&y),
+            (Some(_), None) => Ordering::Less,
+            (None, Some(_)) => Ordering::Greater,
+            (None, None) => Ordering::Equal,
+        },
+    }
+}
+
+/// Sorts table rows in place; nulls last in both directions.
+pub fn sort_rows(table: &mut Table, sort: &Sort) {
+    let Some(i) = table.columns.iter().position(|c| c == &sort.column) else {
+        return;
+    };
+    table.rows.sort_by(|a, b| {
+        let ord = compare_cells(&a[i], &b[i]);
+        let nulls = matches!(a[i], Cell::Null) || matches!(b[i], Cell::Null);
+        if sort.descending && !nulls {
+            ord.reverse()
+        } else {
+            ord
+        }
+    });
 }
 
 fn page_clause(limit: Option<u64>, offset: u64) -> String {
