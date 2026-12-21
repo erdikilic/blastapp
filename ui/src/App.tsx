@@ -18,7 +18,8 @@ export function App() {
   const fmt = useFormat();
   const [page, setPage] = useState<Page | null>(null);
   const [runs, setRuns] = useState<RunSummary[] | null>(null);
-  const [progress, setProgress] = useState<Record<string, number>>({});
+  // Per run: fraction done of each sample.
+  const [progress, setProgress] = useState<Record<string, Record<string, number>>>({});
 
   const reload = useCallback(() => {
     api
@@ -31,7 +32,9 @@ export function App() {
     reload();
     const un1 = onRunFinished(() => reload());
     const un2 = onRunEvent((id, ev) => {
-      if (ev.type === "progress" && ev.total > 0) setProgress((p) => ({ ...p, [id]: ev.done / ev.total }));
+      if (ev.type === "progress" && ev.total > 0)
+        setProgress((p) => ({ ...p, [id]: { ...p[id], [ev.sample]: ev.done / ev.total } }));
+      if (ev.type === "sample_done") setProgress((p) => ({ ...p, [id]: { ...p[id], [ev.sample]: 1 } }));
       if (ev.type === "stage" || ev.type === "sample_done") reload();
     });
     return () => {
@@ -81,7 +84,11 @@ export function App() {
           {runs?.length === 0 && <p className="side-empty">{t("No runs yet")}</p>}
           {runs?.map((r) => {
             const active = page?.kind === "run" && page.id === r.id;
-            const p = progress[r.id];
+            const per = progress[r.id];
+            const p =
+              per && r.samples > 0
+                ? Math.min(1, Object.values(per).reduce((a, b) => a + b, 0) / r.samples)
+                : undefined;
             return (
               <button
                 key={r.id}

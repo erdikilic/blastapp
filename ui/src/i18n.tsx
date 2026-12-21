@@ -125,6 +125,7 @@ const TR: Record<string, string> = {
   Rank: "Basamak",
   Reset: "Sıfırla",
   "Applying filters…": "Filtreler uygulanıyor…",
+  "{n} row": "{n} satır",
   "{n} rows": "{n} satır",
   "Click a column header to sort. Select cells and press Ctrl+C to copy.":
     "Sıralamak için sütun başlığına tıklayın. Kopyalamak için hücreleri seçip Ctrl+C'ye basın.",

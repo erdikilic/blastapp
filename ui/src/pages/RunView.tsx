@@ -210,11 +210,11 @@ function RunProgress(props: { run: RunDetail; failures: Record<string, string> }
               ? t("Sample {i} of {n}", { i: Math.min(p.samples_done + 1, samples.length), n: samples.length })
               : t("Starting…")}
         </h2>
-        <table className="data" style={{ marginTop: 10 }}>
+        <table className="data" style={{ marginTop: 10, tableLayout: "fixed" }}>
           <thead>
             <tr>
-              <th>{t("Sample")}</th>
-              <th>{t("State")}</th>
+              <th style={{ width: "25%" }}>{t("Sample")}</th>
+              <th style={{ width: "35%" }}>{t("State")}</th>
               <th style={{ width: "40%" }} />
             </tr>
           </thead>
@@ -430,7 +430,7 @@ function Results(props: { runId: string; run: RunDetail; exporting: boolean; onE
         )}
       </div>
       <div className="grid-foot">
-        <span>{updating ? t("Applying filters…") : t("{n} rows", { n: fmt.count(total) })}</span>
+        <span>{updating ? t("Applying filters…") : t(total === 1 ? "{n} row" : "{n} rows", { n: fmt.count(total) })}</span>
         {info && !info.has_taxonomy && <span>{t("Taxonomy is missing for this run; lineage columns are empty.")}</span>}
         <span>{t("Click a column header to sort. Select cells and press Ctrl+C to copy.")}</span>
       </div>

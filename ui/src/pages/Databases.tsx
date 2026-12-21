@@ -160,7 +160,7 @@ export function Databases() {
       </div>
       <div className="page-body">
         <FormBlock title={t("Database folder")}>
-          <div className="field" style={{ borderBottom: 0 }}>
+          <div className="field" style={{ borderBottom: 0, gridTemplateColumns: "1fr auto" }}>
             <span className="mono">{inv?.data_root ?? "…"}</span>
             <div className="control" style={{ justifyContent: "flex-end" }}>
               {inv?.free_bytes != null && <span className="muted">{t("{size} free", { size: fmt.bytes(inv.free_bytes) })}</span>}
