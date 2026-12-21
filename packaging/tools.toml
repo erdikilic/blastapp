@@ -1,0 +1,10 @@
+# Pinned external tool versions bundled into the .deb
+[blast]
+version = "2.17.0"
+url = "https://ftp.ncbi.nlm.nih.gov/blast/executables/blast+/2.17.0/ncbi-blast-2.17.0+-x64-linux.tar.gz"
+binaries = ["blastn", "blastdbcmd", "makeblastdb"]
+
+[deacon]
+version = "0.20.0"
+# Built from crates.io. x86-64-v3 = AVX2 (Intel Haswell / AMD Zen and newer).
+target_cpu = "x86-64-v3"

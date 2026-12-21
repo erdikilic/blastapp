@@ -1,0 +1,8 @@
+/target
+/packaging/vendor
+node_modules
+/ui/dist
+/testdata/work
+*.duckdb
+*.duckdb.wal
+.remember/
