@@ -1,0 +1,59 @@
+{
+  "$schema": "https://schema.tauri.app/config/2",
+  "productName": "BlastApp",
+  "identifier": "io.github.erdikilic.blastapp",
+  "build": {
+    "frontendDist": "../ui/dist",
+    "devUrl": "http://localhost:5173",
+    "beforeDevCommand": {
+      "script": "npm run dev",
+      "cwd": "../ui",
+      "wait": false
+    },
+    "beforeBuildCommand": {
+      "script": "npm run build",
+      "cwd": "../ui"
+    }
+  },
+  "app": {
+    "windows": [
+      {
+        "title": "BlastApp",
+        "width": 1360,
+        "height": 860,
+        "minWidth": 960,
+        "minHeight": 600
+      }
+    ],
+    "security": {
+      "csp": null
+    }
+  },
+  "bundle": {
+    "active": true,
+    "targets": [
+      "deb"
+    ],
+    "category": "Science",
+    "shortDescription": "Local BLAST runner for ONT reads",
+    "icon": [
+      "icons/32x32.png",
+      "icons/128x128.png",
+      "icons/128x128@2x.png",
+      "icons/icon.png"
+    ],
+    "linux": {
+      "deb": {
+        "depends": [
+          "libgomp1"
+        ],
+        "files": {
+          "/usr/lib/blastapp/bin/blastn": "../packaging/vendor/bin/blastn",
+          "/usr/lib/blastapp/bin/blastdbcmd": "../packaging/vendor/bin/blastdbcmd",
+          "/usr/lib/blastapp/bin/makeblastdb": "../packaging/vendor/bin/makeblastdb",
+          "/usr/lib/blastapp/bin/deacon": "../packaging/vendor/bin/deacon"
+        }
+      }
+    }
+  }
+}

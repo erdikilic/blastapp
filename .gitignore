@@ -6,3 +6,7 @@ node_modules
 *.duckdb
 *.duckdb.wal
 .remember/
+.impeccable/mocks/
+.impeccable/review/
+.impeccable/*.local.json
+/src-tauri/gen
